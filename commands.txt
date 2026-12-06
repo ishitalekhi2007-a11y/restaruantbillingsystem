@@ -1,0 +1,27 @@
+go inside the project
+cd "e:\project - 3"
+
+compile the code
+c
+java -cp "bin;lib/*" com.restaurant.Main
+
+
+test
+java -cp "bin;lib/*" com.restaurant.test.SystemVerificationTest
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

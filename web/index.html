@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chitkara Grand Bistro | Restaurant Billing & Table Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Top Global App Bar -->
+    <header class="app-header">
+        <div class="header-brand">
+            <div class="brand-icon">🍽️</div>
+            <div>
+                <h1 class="brand-title">CHITKARA GRAND BISTRO</h1>
+                <p class="brand-subtitle">Billing & Table Management System • Core Java Architecture</p>
+            </div>
+        </div>
+
+        <!-- Live Shift KPI Highlights -->
+        <div class="header-metrics">
+            <div class="metric-chip">
+                <span class="metric-label">Tables Available</span>
+                <span class="metric-value text-success" id="stat-tables-avail">6 / 6</span>
+            </div>
+            <div class="metric-chip">
+                <span class="metric-label">Active Orders</span>
+                <span class="metric-value text-accent" id="stat-active-orders">0</span>
+            </div>
+            <div class="metric-chip">
+                <span class="metric-label">Shift Revenue</span>
+                <span class="metric-value text-warning" id="stat-shift-revenue">₹0.00</span>
+            </div>
+            <div class="metric-chip">
+                <span class="metric-label">Kitchen Queue</span>
+                <span class="metric-value text-primary" id="stat-kitchen-queue">0 KOT</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-reset-demo" title="Reset all data to default demo state">
+                🔄 Reset Shift
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Application Navigation Tabs -->
+    <nav class="app-nav">
+        <div class="nav-container">
+            <button class="nav-tab active" data-tab="tab-tables">
+                <span class="tab-icon">🪑</span> Dining Tables & Floor
+            </button>
+            <button class="nav-tab" data-tab="tab-pos">
+                <span class="tab-icon">📝</span> Order Pad & Menu (POS)
+            </button>
+            <button class="nav-tab" data-tab="tab-kitchen">
+                <span class="tab-icon">👨‍🍳</span> Kitchen Display (KOT)
+                <span class="badge badge-pill" id="nav-kot-badge">0</span>
+            </button>
+            <button class="nav-tab" data-tab="tab-waitlist">
+                <span class="tab-icon">⏳</span> Waiting Queue (FIFO)
+                <span class="badge badge-pill" id="nav-waitlist-badge">0</span>
+            </button>
+            <button class="nav-tab" data-tab="tab-analytics">
+                <span class="tab-icon">📊</span> Shift Audit & Reports
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container Content -->
+    <main class="app-content">
+
+        <!-- ============================================================== -->
+        <!-- TAB 1: DINING TABLES & FLOOR PLAN                              -->
+        <!-- ============================================================== -->
+        <section id="tab-tables" class="tab-pane active">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Restaurant Floor Plan & Table Allocation</h2>
+                    <p class="section-subtitle">Real-time table occupancy, quick customer allocation, and seating availability</p>
+                </div>
+                <div class="section-actions">
+                    <div class="filter-group">
+                        <button class="btn-filter active" data-filter="all">All (6)</button>
+                        <button class="btn-filter" data-filter="AVAILABLE">Available</button>
+                        <button class="btn-filter" data-filter="OCCUPIED">Occupied</button>
+                    </div>
+                    <button class="btn btn-primary" id="btn-open-allocate-modal">
+                        + Allocate Table
+                    </button>
+                </div>
+            </div>
+
+            <!-- Visual Tables Grid -->
+            <div class="tables-grid" id="tables-container">
+                <!-- Dynamically generated table cards -->
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 2: ORDER PAD & MENU (POS)                                  -->
+        <!-- ============================================================== -->
+        <section id="tab-pos" class="tab-pane">
+            <div class="pos-layout">
+                <!-- Left: Interactive Menu Catalog -->
+                <div class="pos-menu-panel">
+                    <div class="menu-search-bar">
+                        <input type="text" id="menu-search-input" placeholder="🔍 Search dishes, starters, desserts...">
+                        <select id="menu-sort-select">
+                            <option value="id">Sort: Item ID (Comparable)</option>
+                            <option value="price-asc">Price: Low to High</option>
+                            <option value="price-desc">Price: High to Low</option>
+                            <option value="name">Name: Alphabetical</option>
+                        </select>
+                    </div>
+
+                    <!-- Category Pills (HashSet / TreeMap grouping) -->
+                    <div class="category-pills" id="category-pills-container">
+                        <button class="cat-pill active" data-category="ALL">All Categories</button>
+                        <button class="cat-pill" data-category="Starter">Starter</button>
+                        <button class="cat-pill" data-category="Main Course">Main Course</button>
+                        <button class="cat-pill" data-category="Breads">Breads</button>
+                        <button class="cat-pill" data-category="Rice">Rice</button>
+                        <button class="cat-pill" data-category="Dessert">Dessert</button>
+                        <button class="cat-pill" data-category="Beverage">Beverage</button>
+                    </div>
+
+                    <!-- Menu Cards Grid -->
+                    <div class="menu-grid" id="menu-grid-container">
+                        <!-- Dynamically populated menu dishes -->
+                    </div>
+                </div>
+
+                <!-- Right: Active Order Ticket / Bill Pad -->
+                <div class="pos-order-panel">
+                    <div class="order-panel-header">
+                        <div class="order-table-select-wrap">
+                            <label for="order-table-select">Select Table:</label>
+                            <select id="order-table-select" class="form-control">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <span class="order-status-badge" id="order-status-display">NO ACTIVE ORDER</span>
+                    </div>
+
+                    <!-- Customer Info Card -->
+                    <div class="order-customer-card" id="order-customer-section">
+                        <div class="customer-row">
+                            <span class="cust-label">Guest:</span>
+                            <span class="cust-val" id="order-cust-name">Walk-in Guest</span>
+                            <span class="vip-badge" id="order-cust-type">REGULAR</span>
+                        </div>
+                        <div class="customer-row text-muted text-sm">
+                            <span>Phone: <span id="order-cust-phone">None</span></span>
+                            <span>Loyalty Points: <strong id="order-cust-points">0</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Line Items Table -->
+                    <div class="order-items-scroll">
+                        <table class="order-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-right">Price</th>
+                                    <th class="text-right">Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="order-items-tbody">
+                                <tr>
+                                    <td colspan="5" class="empty-order-msg">
+                                        No items added yet. Click dishes from the menu to build order!
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Order Financial Breakdown -->
+                    <div class="order-summary-box">
+                        <div class="summary-line">
+                            <span>Subtotal</span>
+                            <span id="pos-subtotal">₹0.00</span>
+                        </div>
+                        <div class="summary-line text-sm">
+                            <span class="discount-label-wrap">
+                                <span>Discount</span>
+                                <select id="pos-discount-select" class="select-inline">
+                                    <option value="NONE">No Discount</option>
+                                    <option value="FLAT50">Flat ₹50 Off (Min ₹300)</option>
+                                    <option value="PERC10">10% Off (Up to ₹200)</option>
+                                    <option value="FESTIVE15">15% Festive Special</option>
+                                    <option value="VIP15">15% VIP Club Perk</option>
+                                </select>
+                            </span>
+                            <span class="text-success" id="pos-discount-amount">-₹0.00</span>
+                        </div>
+                        <div class="summary-line text-sm text-muted">
+                            <span>GST (5% = 2.5% CGST + 2.5% SGST)</span>
+                            <span id="pos-tax-amount">₹0.00</span>
+                        </div>
+                        <div class="summary-line total-line">
+                            <span>Total Payable</span>
+                            <span class="total-amount" id="pos-final-amount">₹0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="order-actions-grid">
+                        <button class="btn btn-warning" id="btn-send-kot" disabled>
+                            👨‍🍳 Send KOT to Kitchen
+                        </button>
+                        <button class="btn btn-success" id="btn-proceed-billing" disabled>
+                            💳 Settle Bill & Print
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 3: KITCHEN DISPLAY SYSTEM (KDS / KOT)                      -->
+        <!-- ============================================================== -->
+        <section id="tab-kitchen" class="tab-pane">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Kitchen Order Tickets (KOT) Live Queue</h2>
+                    <p class="section-subtitle">Real-time Double-Ended Queue (Deque) prioritizing VIP rush orders</p>
+                </div>
+                <div class="section-actions">
+                    <span class="badge badge-info" id="kot-active-chef-badge">Chef: Chef Vikas Khanna (Active)</span>
+                </div>
+            </div>
+
+            <div class="kitchen-tickets-grid" id="kitchen-tickets-container">
+                <!-- Dynamically populated KOT cards -->
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 4: CUSTOMER WAITING QUEUE (FIFO)                           -->
+        <!-- ============================================================== -->
+        <section id="tab-waitlist" class="tab-pane">
+            <div class="waitlist-layout">
+                <!-- Left: Add Customer to Waitlist Form -->
+                <div class="waitlist-form-card">
+                    <h3 class="card-title">Add Guest to Waiting List (FIFO)</h3>
+                    <p class="card-subtitle">Enqueues party into First-In-First-Out waiting queue</p>
+
+                    <form id="waitlist-form">
+                        <div class="form-group">
+                            <label>Customer Full Name *</label>
+                            <input type="text" id="wl-name" class="form-control" placeholder="e.g. Diya Patel" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number *</label>
+                            <input type="tel" id="wl-phone" class="form-control" placeholder="e.g. 9812345678" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Party Size (Seats Required) *</label>
+                            <input type="number" id="wl-size" class="form-control" min="1" max="12" value="2" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="wl-is-vip">
+                                <span>Customer is a <strong>VIP Member</strong> (Double Loyalty Points)</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            + Add to Waiting Queue
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: Live Waiting Queue List -->
+                <div class="waitlist-display-card">
+                    <div class="display-card-header">
+                        <h3 class="card-title">Current Waiting Queue</h3>
+                        <span class="badge badge-primary" id="waitlist-count-badge">0 Guests in Line</span>
+                    </div>
+
+                    <div class="waitlist-cards-list" id="waitlist-container">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 5: SHIFT AUDIT & REPORTS                                   -->
+        <!-- ============================================================== -->
+        <section id="tab-analytics" class="tab-pane">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Shift Financial Audit & Analytics</h2>
+                    <p class="section-subtitle">Chronological LinkedList audit trail of settled bills and shift KPIs</p>
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-secondary btn-sm" onclick="window.print()">
+                        🖨️ Print Shift Summary
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-cards-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">💰</div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Total Shift Revenue</span>
+                        <h3 class="kpi-value" id="kpi-total-revenue">₹0.00</h3>
+                        <span class="kpi-subtext" id="kpi-bills-count">0 bills settled</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">🏷️</div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Discounts Conceded</span>
+                        <h3 class="kpi-value text-accent" id="kpi-discounts-given">₹0.00</h3>
+                        <span class="kpi-subtext">Polymorphic discount savings</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">🏛️</div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Taxes Collected (GST)</span>
+                        <h3 class="kpi-value text-warning" id="kpi-taxes-collected">₹0.00</h3>
+                        <span class="kpi-subtext">2.5% CGST + 2.5% SGST</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">📈</div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Average Order Value</span>
+                        <h3 class="kpi-value text-success" id="kpi-avg-order">₹0.00</h3>
+                        <span class="kpi-subtext">Per billed table</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Trail Table -->
+            <div class="audit-table-card">
+                <h3 class="card-title">Settled Bills Log (LinkedList Sequence)</h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Bill #</th>
+                                <th>Order #</th>
+                                <th>Table</th>
+                                <th>Customer</th>
+                                <th>Subtotal</th>
+                                <th>Discount</th>
+                                <th>GST (5%)</th>
+                                <th>Final Paid</th>
+                                <th>Payment Mode</th>
+                                <th>Time</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-table-tbody">
+                            <tr>
+                                <td colspan="11" class="text-center text-muted py-4">
+                                    No bills settled yet in this shift.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- MODAL: ALLOCATE TABLE                                          -->
+    <!-- ============================================================== -->
+    <div class="modal-backdrop" id="modal-allocate">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Allocate Table to Guest</h3>
+                <button class="modal-close" data-close="modal-allocate">&times;</button>
+            </div>
+            <form id="allocate-table-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Select Table *</label>
+                        <select id="modal-alloc-table-select" class="form-control" required>
+                            <!-- Populated with available tables -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Customer Name *</label>
+                        <input type="text" id="modal-alloc-cust-name" class="form-control" placeholder="e.g. Aarav Sharma" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Customer Phone *</label>
+                        <input type="tel" id="modal-alloc-cust-phone" class="form-control" placeholder="e.g. 9876543210" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="modal-alloc-is-vip">
+                            <span>Customer is a <strong>VIP Member</strong> (Priority KOT + Special perks)</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="modal-allocate">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Allocate & Create Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL: BILL SETTLEMENT & CHECKOUT                              -->
+    <!-- ============================================================== -->
+    <div class="modal-backdrop" id="modal-settle-bill">
+        <div class="modal-card modal-lg">
+            <div class="modal-header">
+                <h3>Settle Bill & Table Checkout (ACID Transaction)</h3>
+                <button class="modal-close" data-close="modal-settle-bill">&times;</button>
+            </div>
+            <div class="modal-body settle-layout">
+                <!-- Left: Settlement Form & Cash Calc -->
+                <div class="settle-form-pane">
+                    <div class="form-group">
+                        <label>Payment Method *</label>
+                        <div class="payment-method-selector">
+                            <label class="pay-radio active">
+                                <input type="radio" name="pay-method" value="CASH" checked>
+                                <span>💵 Cash</span>
+                            </label>
+                            <label class="pay-radio">
+                                <input type="radio" name="pay-method" value="UPI">
+                                <span>📱 UPI / QR</span>
+                            </label>
+                            <label class="pay-radio">
+                                <input type="radio" name="pay-method" value="CARD">
+                                <span>💳 Card</span>
+                            </label>
+                            <label class="pay-radio">
+                                <input type="radio" name="pay-method" value="NET_BANKING">
+                                <span>🏦 Net Banking</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Amount Tendered by Customer (₹) *</label>
+                        <input type="number" id="settle-tendered-amount" class="form-control font-mono font-bold" min="0" step="1" placeholder="Enter amount received">
+                    </div>
+
+                    <div class="change-calc-box">
+                        <div class="calc-row">
+                            <span>Total Payable:</span>
+                            <strong id="settle-calc-total">₹0.00</strong>
+                        </div>
+                        <div class="calc-row">
+                            <span>Amount Tendered:</span>
+                            <span id="settle-calc-tendered">₹0.00</span>
+                        </div>
+                        <hr>
+                        <div class="calc-row text-lg">
+                            <span id="settle-change-label">Change to Return:</span>
+                            <strong class="text-success" id="settle-change-val">₹0.00</strong>
+                        </div>
+                    </div>
+
+                    <div class="transaction-info-note">
+                        🔒 <strong>ACID Transaction Guarantee:</strong> Confirming payment atomically saves the bill record, marks order BILLED, frees the dining table, and awards customer loyalty points in a single step.
+                    </div>
+                </div>
+
+                <!-- Right: Visual Printable Receipt Preview -->
+                <div class="settle-receipt-pane">
+                    <div class="thermal-receipt" id="printable-receipt">
+                        <div class="receipt-header">
+                            <div class="receipt-logo">CHITKARA GRAND BISTRO</div>
+                            <div class="receipt-sub">Department of CSE • Core Java POS</div>
+                            <div class="receipt-divider">================================</div>
+                        </div>
+                        <div class="receipt-meta">
+                            <div>Bill ID: <span id="rec-bill-id">#2001</span></div>
+                            <div>Date: <span id="rec-date">2026-11-25 18:30</span></div>
+                            <div>Table: <strong id="rec-table-num">Table #3</strong></div>
+                            <div>Customer: <span id="rec-cust-name">Rahul Sharma</span> <span id="rec-cust-type">[VIP]</span></div>
+                        </div>
+                        <div class="receipt-divider">--------------------------------</div>
+                        <table class="receipt-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-right">Rate</th>
+                                    <th class="text-right">Amt</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rec-items-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                        <div class="receipt-divider">--------------------------------</div>
+                        <div class="receipt-totals">
+                            <div class="rec-row"><span>Subtotal:</span><span id="rec-subtotal">₹0.00</span></div>
+                            <div class="rec-row" id="rec-discount-row"><span>Discount:</span><span id="rec-discount">-₹0.00</span></div>
+                            <div class="rec-row text-sm"><span>CGST (2.5%):</span><span id="rec-cgst">₹0.00</span></div>
+                            <div class="rec-row text-sm"><span>SGST (2.5%):</span><span id="rec-sgst">₹0.00</span></div>
+                            <div class="receipt-divider">================================</div>
+                            <div class="rec-row total-row"><span>TOTAL PAYABLE:</span><span id="rec-final-total">₹0.00</span></div>
+                            <div class="rec-row"><span>Paid Via:</span><span id="rec-payment-mode">CASH</span></div>
+                            <div class="receipt-divider">================================</div>
+                        </div>
+                        <div class="receipt-footer">
+                            <p>Thank You For Dining With Us!</p>
+                            <p>Chitkara University Programming in Java</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close="modal-settle-bill">Cancel</button>
+                <button type="button" class="btn btn-info" id="btn-print-receipt">🖨️ Print Receipt</button>
+                <button type="button" class="btn btn-success" id="btn-confirm-settlement">
+                    ✅ Confirm Payment & Free Table
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- JavaScript Application -->
+    <script src="app.js"></script>
+</body>
+</html>
