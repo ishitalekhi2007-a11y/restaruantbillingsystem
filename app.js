@@ -1087,3 +1087,92 @@ document.addEventListener("DOMContentLoaded", () => {
     // Initial Render
     refreshAllViews();
 });
+// =============================================================================
+// STAFF ATTENDANCE (simple feature)
+// =============================================================================
+
+const DEFAULT_STAFF = [
+    { id: 1, name: "Ravi Kumar",   role: "Chef",    status: "ABSENT", checkIn: "-", checkOut: "-" },
+    { id: 2, name: "Anita Singh",  role: "Waiter",  status: "ABSENT", checkIn: "-", checkOut: "-" },
+    { id: 3, name: "Mohit Verma",  role: "Cashier", status: "ABSENT", checkIn: "-", checkOut: "-" },
+    { id: 4, name: "Sneha Gupta",  role: "Waiter",  status: "ABSENT", checkIn: "-", checkOut: "-" }
+];
+
+// Load saved staff from the browser, or use the default list
+let staffList = JSON.parse(localStorage.getItem("bistro_staff")) || DEFAULT_STAFF;
+
+function saveStaff() {
+    localStorage.setItem("bistro_staff", JSON.stringify(staffList));
+}
+
+function currentTime() {
+    return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+// Draw the attendance table on the screen
+function renderStaff() {
+    const body = document.getElementById("staff-table-body");
+    if (!body) return;
+
+    body.innerHTML = staffList.map(s => {
+        let action = "";
+        if (s.status === "ABSENT") {
+            action = `<button class="btn btn-success btn-sm" onclick="staffCheckIn(${s.id})">Check In</button>`;
+        } else if (s.status === "PRESENT") {
+            action = `<button class="btn btn-secondary btn-sm" onclick="staffCheckOut(${s.id})">Check Out</button>`;
+        } else {
+            action = "Shift done";
+        }
+        return `<tr>
+            <td>${s.name}</td>
+            <td>${s.role}</td>
+            <td><span class="staff-status ${s.status}">${s.status.replace("_", " ")}</span></td>
+            <td>${s.checkIn}</td>
+            <td>${s.checkOut}</td>
+            <td class="text-center">${action}</td>
+        </tr>`;
+    }).join("");
+
+    document.getElementById("staff-present-count").textContent = staffList.filter(s => s.status === "PRESENT").length;
+    document.getElementById("staff-absent-count").textContent = staffList.filter(s => s.status === "ABSENT").length;
+    document.getElementById("staff-out-count").textContent = staffList.filter(s => s.status === "CHECKED_OUT").length;
+}
+
+function staffCheckIn(id) {
+    const s = staffList.find(x => x.id === id);
+    s.status = "PRESENT";
+    s.checkIn = currentTime();
+    saveStaff();
+    renderStaff();
+    showToast(`${s.name} checked in at ${s.checkIn}`, "success");
+}
+
+function staffCheckOut(id) {
+    const s = staffList.find(x => x.id === id);
+    s.status = "CHECKED_OUT";
+    s.checkOut = currentTime();
+    saveStaff();
+    renderStaff();
+    showToast(`${s.name} checked out at ${s.checkOut}`, "info");
+}
+
+function addStaff() {
+    const nameInput = document.getElementById("staff-name-input");
+    const name = nameInput.value.trim();
+    if (name === "") {
+        showToast("Please enter the staff name", "error");
+        return;
+    }
+    const role = document.getElementById("staff-role-input").value;
+    staffList.push({ id: Date.now(), name: name, role: role, status: "ABSENT", checkIn: "-", checkOut: "-" });
+    nameInput.value = "";
+    saveStaff();
+    renderStaff();
+    showToast(`${name} added to staff`, "success");
+}
+
+// Connect the button and show the table when the page loads
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("btn-add-staff").addEventListener("click", addStaff);
+    renderStaff();
+});

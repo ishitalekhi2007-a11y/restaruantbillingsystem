@@ -1491,3 +1491,25 @@ body {
     color: white;
     cursor: pointer;
 }
+/* ===== STAFF ATTENDANCE ===== */
+.staff-summary {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--text-secondary);
+}
+.staff-add-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+.staff-add-row .form-control { max-width: 220px; }
+.staff-status {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+.staff-status.PRESENT { background: var(--success-bg); color: var(--success); }
+.staff-status.ABSENT { background: var(--danger-bg); color: var(--danger); }
+.staff-status.CHECKED_OUT { background: var(--warning-bg); color: var(--warning); }
